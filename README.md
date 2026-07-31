@@ -1,16 +1,188 @@
-# React + Vite
+# STM32 Simulator
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Интерактивный веб-симулятор подключения периферийных датчиков к микроконтроллеру **STM32F103** в корпусе **LQFP64**. Проект помогает отрабатывать выбор корректных выводов микроконтроллера для разных интерфейсов подключения: Analog, 1-Wire, I2C и SPI.
 
-Currently, two official plugins are available:
+## Возможности
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- выбор датчика из набора поддерживаемых модулей;
+- визуальное подключение пинов датчика к выводам STM32F103;
+- группировка выводов микроконтроллера по портам A, B, C и служебным линиям;
+- проверка соответствия выбранного вывода требуемой функции: `GPIO`, `ADC`, `I2C_SDA`, `I2C_SCL`, `SPI_MOSI`, `SPI_MISO`, `SPI_SCK`, `SPI_CS`, `GND`, `VCC`;
+- цветовая индикация корректных и ошибочных соединений;
+- счетчик подключенных, ошибочных и неподключенных пинов;
+- подсказки и уведомления при выборе, переподключении или попытке занять уже используемый вывод;
+- ссылка на официальную документацию STM32F103 для сверки альтернативных функций выводов.
 
-## React Compiler
+## Поддерживаемые датчики
 
-The React Compiler is currently not compatible with SWC. See [this issue](https://github.com/vitejs/vite-plugin-react/issues/428) for tracking the progress.
+| Датчик | Интерфейс | Пины |
+| --- | --- | --- |
+| TMP36 | Analog | GND, Vout, VCC |
+| DS18B20 | 1-Wire | GND, DQ, VCC |
+| LM75A | I2C | GND, SDA, SCL, VCC |
+| MQ-135 | Analog | GND, AOUT, VCC, DOUT |
+| DHT22 | 1-Wire | GND, DATA, VCC |
+| BH1750 | I2C | GND, SDA, SCL, VCC |
+| MPU-6050 | I2C | GND, SDA, SCL, VCC |
+| BMP280 | SPI | VCC, GND, SCL, SDA, SDO, CSB |
+| BME280 | SPI | GND, SDA, SDO, SCL, CSB, VCC |
 
-## Expanding the ESLint configuration
+## Технологический стек
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- **React 19** - интерфейс приложения;
+- **Vite 7** - dev-сервер и сборка;
+- **Tailwind CSS 4** - стилизация интерфейса;
+- **Konva / React Konva** - отрисовка интерактивной схемы и соединительных линий;
+- **ESLint 9** - статическая проверка JavaScript/JSX-кода.
+
+## Требования
+
+- Node.js 20 или новее;
+- npm 10 или новее.
+
+Проверить установленные версии можно командами:
+
+```bash
+node --version
+npm --version
+```
+
+## Быстрый старт
+
+Установите зависимости:
+
+```bash
+npm install
+```
+
+Запустите проект в режиме разработки:
+
+```bash
+npm run dev
+```
+
+После запуска Vite выведет локальный адрес приложения, обычно:
+
+```text
+http://localhost:5173/
+```
+
+## Доступные команды
+
+| Команда | Назначение |
+| --- | --- |
+| `npm run dev` | Запускает dev-сервер Vite с hot reload |
+| `npm run build` | Создает production-сборку в директории `dist` |
+| `npm run preview` | Запускает локальный preview production-сборки |
+| `npm run lint` | Выполняет проверку кода через ESLint |
+
+## Структура проекта
+
+```text
+stm32-simulator/
+├── public/
+│   └── assets/sensors/       # Изображения датчиков и схем расположения пинов
+├── src/
+│   ├── assets/               # Локальные графические ресурсы приложения
+│   ├── components/
+│   │   ├── PinConnector.jsx  # Интерактивная схема подключения
+│   │   └── SensorSelector.jsx # Экран выбора датчика
+│   ├── data/
+│   │   └── sensors.jsx       # Описание датчиков, пинов STM32 и правил проверки
+│   ├── App.jsx               # Корневой компонент приложения
+│   ├── index.css             # Глобальные стили и Tailwind CSS
+│   └── main.jsx              # Точка входа React-приложения
+├── netlify.toml              # Конфигурация деплоя на Netlify
+├── vite.config.js            # Конфигурация Vite
+└── package.json
+```
+
+## Как пользоваться
+
+1. Выберите датчик на стартовом экране.
+2. Нажмите на пин датчика на верхнем изображении.
+3. Откройте нужную группу выводов STM32F103.
+4. Нажмите на подходящий вывод микроконтроллера.
+5. Повторите действия для всех пинов датчика.
+6. Проверьте статус подключения в правой панели.
+
+Зеленые соединения означают корректный выбор вывода, красные - ошибочный. Если вывод уже занят другим пином датчика, приложение предупредит об этом.
+
+## Добавление нового датчика
+
+Датчики описываются в файле `src/data/sensors.jsx`. Чтобы добавить новый модуль, добавьте объект в массив `sensors`:
+
+```jsx
+{
+  name: "SensorName",
+  interfaces: ["I2C"],
+  pins: ["GND", "SDA", "SCL", "VCC"],
+  image: "/assets/sensors/SensorName.webp",
+  imageTopView: "/assets/sensors/SensorName_Pins.webp",
+  pinPositions: {
+    GND: [270, 200],
+    SDA: [250, 175],
+    SCL: [260, 187],
+    VCC: [283, 210],
+  },
+  correctConnections: {
+    GND: "GND",
+    SDA: "I2C_SDA",
+    SCL: "I2C_SCL",
+    VCC: "VCC",
+  },
+  layout: "default",
+}
+```
+
+Где:
+
+- `interfaces` определяет набор групп выводов STM32, доступных для выбора;
+- `pins` задает список пинов датчика;
+- `pinPositions` задает координаты интерактивных точек на изображении датчика;
+- `correctConnections` описывает требуемую функцию вывода микроконтроллера для каждого пина датчика.
+
+Изображения нового датчика необходимо поместить в `public/assets/sensors/`.
+
+## Сборка и деплой
+
+Создать production-сборку:
+
+```bash
+npm run build
+```
+
+Проверить сборку локально:
+
+```bash
+npm run preview
+```
+
+Проект подготовлен к деплою на Netlify. Конфигурация находится в `netlify.toml`:
+
+```toml
+[build]
+command = "npm run build"
+publish = "dist"
+```
+
+## Качество кода
+
+Перед отправкой изменений рекомендуется выполнить:
+
+```bash
+npm run lint
+npm run build
+```
+
+Это позволит проверить код и убедиться, что production-сборка создается без ошибок.
+
+## Источник по STM32F103
+
+Для проверки альтернативных функций выводов используется документация STMicroelectronics:
+
+- [STM32F103C8 Datasheet](https://www.st.com/resource/en/datasheet/stm32f103c8.pdf)
+
+## Лицензия
+
+Лицензия в репозитории не указана. Если проект планируется публиковать или передавать другим разработчикам, рекомендуется добавить файл `LICENSE`.
